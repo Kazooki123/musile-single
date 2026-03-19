@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🎵 Musile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Syne+Mono&family=Instrument+Sans:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #f5f0e8;
+    --surface:   #ede8df;
+    --card:      #ffffff;
+    --border:    #d6cebc;
+    --ink:       #1a1710;
+    --muted:     #8a8070;
+    --accent:    #d4401a;
+    --accent-lt: #f2ddd7;
+    --green-lt:  #d4ead9;
+    --yellow:    #c8960a;
+    --r:         14px;
+    --font-head: 'Syne', sans-serif;
+    --font-mono: 'Syne Mono', monospace;
+    --font-body: 'Instrument Sans', sans-serif;
+    --shadow:    0 2px 16px rgba(26,23,16,0.10);
+  }
+
+  html, body { min-height: 100vh; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; }
+
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 9999;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  }
+
+  #app { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px 160px; }
+
+  .screen { width: 100%; max-width: 520px; animation: rise 0.35s cubic-bezier(.22,.68,0,1.2) both; }
+  @keyframes rise { from { opacity:0; transform:translateY(20px) scale(0.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r); padding: 36px 32px; box-shadow: var(--shadow); }
+
+  #yt-embed-wrap {
+    width: 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #000;
+    aspect-ratio: 16/9;
+  }
+  #yt-embed-wrap iframe {
+    width: 100%; height: 100%;
+    display: block; border: none;
+  }
+
+  .wordmark { font-family: var(--font-head); font-weight: 800; font-size: 13px; letter-spacing: 5px; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+  h1 { font-family: var(--font-head); font-weight: 800; font-size: clamp(48px,12vw,72px); line-height: 0.92; letter-spacing: -2px; color: var(--ink); }
+  h2 { font-family: var(--font-head); font-weight: 800; font-size: clamp(28px,7vw,40px); letter-spacing: -1px; color: var(--ink); line-height: 1; }
+  .label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--font-head); font-weight: 700; font-size: 16px; letter-spacing: 0.5px; padding: 14px 24px; border-radius: 10px; border: none; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s; text-transform: uppercase; width: 100%; }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled { opacity: 0.38; cursor: not-allowed; }
+  .btn-red   { background: var(--accent); color: #fff; }
+  .btn-ink   { background: var(--ink); color: var(--bg); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1.5px solid var(--border); font-size: 14px; }
+  .btn-ghost:hover:not(:disabled) { border-color: var(--muted); color: var(--ink); }
+  .btn-sm { padding: 10px 18px; font-size: 13px; }
+  .row-btns { display: flex; gap: 10px; }
+  .row-btns .btn { flex: 1; }
+
+  input[type=text], input[type=url] { width: 100%; background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 11px 14px; color: var(--ink); font-family: var(--font-body); font-size: 14px; outline: none; transition: border-color 0.18s, background 0.18s; }
+  input:focus { border-color: var(--accent); background: #fff; }
+  input::placeholder { color: var(--muted); }
+
+  .s2 { display: flex; flex-direction: column; gap: 8px; }
+  .s3 { display: flex; flex-direction: column; gap: 12px; }
+  .s4 { display: flex; flex-direction: column; gap: 16px; }
+  .s6 { display: flex; flex-direction: column; gap: 24px; }
+  .s8 { display: flex; flex-direction: column; gap: 32px; }
+  hr.divider { border: none; border-top: 1.5px solid var(--border); margin: 4px 0; }
+
+  .count-toggle { display: flex; gap: 8px; }
+  .count-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); font-family: var(--font-head); font-weight: 700; font-size: 18px; cursor: pointer; color: var(--muted); transition: all 0.15s; }
+  .count-btn.active { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  .song-row { display: flex; gap: 10px; padding: 14px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; align-items: flex-start; }
+  .song-num { font-family: var(--font-mono); font-size: 13px; color: var(--muted); padding-top: 12px; min-width: 20px; }
+  .song-fields { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+  .song-fields .row2 { display: flex; gap: 7px; }
+  .song-fields .row2 input { flex: 1; }
+  .remove-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 10px 4px; transition: color 0.15s; line-height: 1; }
+  .remove-btn:hover { color: var(--accent); }
+
+  .handoff-player { font-family: var(--font-head); font-weight: 800; font-size: clamp(52px,16vw,88px); color: var(--accent); line-height: 0.9; letter-spacing: -2px; word-break: break-word; }
+  .round-pip { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--border); margin-right: 4px; }
+  .round-pip.done { background: var(--accent); }
+  .round-pip.current { background: var(--ink); }
+
+  .countdown-wrap { position: relative; width: 140px; height: 140px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+  .countdown-svg { position: absolute; top: 0; left: 0; transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 7; }
+  .ring-fg { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+  .countdown-num { font-family: var(--font-head); font-weight: 800; font-size: 46px; color: var(--ink); position: relative; z-index: 1; line-height: 1; }
+
+  .waveform { display: flex; align-items: flex-end; gap: 3px; height: 28px; justify-content: center; }
+  .wave-bar { width: 4px; border-radius: 2px; background: var(--accent); animation: wave-bounce 0.8s ease-in-out infinite alternate; }
+  .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { animation-delay: 0.15s; }
+  .wave-bar:nth-child(5) { animation-delay: 0.05s; }
+  @keyframes wave-bounce { from { height: 6px; opacity: 0.4; } to { height: 22px; opacity: 1; } }
+
+  .answer-block { display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 10px; }
+  .answer-block.correct { background: var(--green-lt); border: 1.5px solid #a8d8b0; }
+  .answer-block.wrong   { background: var(--accent-lt); border: 1.5px solid #e8b8ad; }
+  .answer-icon { font-size: 20px; flex-shrink: 0; }
+  .answer-text-wrap { flex: 1; }
+  .answer-category { font-family: var(--font-mono); font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+  .answer-value { font-size: 15px; font-weight: 500; color: var(--ink); margin-top: 2px; }
+  .pts-badge { font-family: var(--font-head); font-weight: 800; font-size: 40px; color: var(--accent); line-height: 1; }
+
+  .score-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--surface); }
+  .score-row.current-player { background: var(--accent-lt); border-color: #e8b8ad; }
+  .score-name { flex: 1; font-weight: 500; }
+  .score-pts  { font-family: var(--font-head); font-weight: 800; font-size: 22px; color: var(--ink); }
+
+  .lb-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 10px; }
+  .lb-row.rank-1     { background: #fff8e8; border: 1.5px solid #e8d48a; }
+  .lb-row.rank-other { background: var(--surface); border: 1.5px solid var(--border); }
+  .lb-rank { font-family: var(--font-head); font-weight: 800; font-size: 26px; color: var(--muted); min-width: 34px; }
+  .lb-rank.gold { color: var(--yellow); }
+  .lb-name { flex: 1; font-size: 16px; font-weight: 500; }
+  .lb-pts  { font-family: var(--font-head); font-weight: 800; font-size: 28px; color: var(--ink); }
+  .lb-pts span { font-size: 13px; font-family: var(--font-body); color: var(--muted); font-weight: 400; }
+
+  .text-center { text-align: center; }
+  .text-muted  { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+function extractVideoId(url) {
+  const patterns = [ /[?&]v=([a-zA-Z0-9_-]{11})/, /youtu\.be\/([a-zA-Z0-9_-]{11})/, /embed\/([a-zA-Z0-9_-]{11})/ ];
+  for (const p of patterns) { const m = (url||'').match(p); if (m) return m[1]; }
+  return null;
+}
+function validPlayers() { return state.playerNames.slice(0, state.playerCount).every(n => n.trim()); }
+function validSongs()   { return state.songs.length > 0 && state.songs.every(s => extractVideoId(s.url) && s.title.trim() && s.artist.trim()); }
+function updateStartBtn() { const b = document.getElementById('btn-start-game'); if (b) b.disabled = !(validSongs() && validPlayers()); }
+function sortedScores() { return Object.entries(state.scores).sort((a,b) => b[1]-a[1]); }
+function esc(str) { return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+const CLIP_SECS = 10;
+
+let state = {
+  screen:      'home',
+  playerCount: 2,
+  playerNames: ['','','',''],
+  songs:       [{ url:'', title:'', artist:'' }],
+  songIdx:     0,
+  playerIdx:   0,
+  scores:      {},
+  countdown:   CLIP_SECS,
+  timerRunning: false,
+  clipTimer:   null,
+  guessTitle:  '',
+  guessArtist: '',
+  lastResult:  null,
+};
+
+function render() {
+  const app = document.getElementById('app');
+  const div = document.createElement('div');
+  div.className = 'screen';
+  div.innerHTML = screens[state.screen]();
+  app.innerHTML = '';
+  app.appendChild(div);
+  bindEvents();
+}
+function go(s) { state.screen = s; render(); }
+
+const screens = {
+
+  home: () => {
+    const isFile = location.protocol === 'file:';
+    return `
+    <div class="card s8">
+      ${isFile ? `
+        <div style="background:#fff8e8;border:1.5px solid #e8d48a;border-radius:10px;padding:14px 16px;" class="s2">
+          <p style="font-family:var(--font-mono);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--yellow);font-weight:700;">⚠ Needs a local server</p>
+          <p style="font-size:13px;line-height:1.75;">YouTube won't load over <code style="background:var(--surface);padding:1px 5px;border-radius:4px;">file://</code>. Run this in your terminal:</p>
+          <code style="display:block;background:var(--ink);color:#e8ff47;padding:10px 14px;border-radius:8px;font-size:13px;">bunx serve .</code>
+          <p style="font-size:12px;color:var(--muted);">Then open the localhost URL it gives you.</p>
+        </div>
+      ` : ''}
+      <div class="s4">
+        <p class="wordmark">🎵 Musile</p>
+        <h1>Hear it?<br>Name it!</h1>
+        <p class="text-muted" style="font-size:14px;line-height:1.75;margin-top:8px;">
+          A single-player music guessing game for 2–4 friends.<br>
+          Host queues YouTube songs. Everyone hears ${CLIP_SECS} seconds.<br>
+          Guess the title &amp; artist. Most points wins.
+        </p>
+      </div>
+      <div class="s3">
+        <button class="btn btn-red" id="btn-play" ${isFile?'disabled':''}>Start a Game</button>
+        <button class="btn btn-ghost" id="btn-how">How to play ↓</button>
+      </div>
+      <div id="howto" style="display:none;" class="s3">
+        <hr class="divider"/>
+        <ol style="padding-left:18px;color:var(--muted);font-size:13px;line-height:2.1;">
+          <li>Host enters player names (2–4 people)</li>
+          <li>Host adds songs — YouTube link + exact title &amp; artist</li>
+          <li>Pass phone to the current player, they tap "I'm Ready"</li>
+          <li>A YouTube video loads — press ▶ to start playing it</li>
+          <li>When you can hear the music, tap <strong>"I hear it — start countdown!"</strong></li>
+          <li>You have ${CLIP_SECS} seconds, then guess title &amp; artist</li>
+          <li>Score revealed — repeat for all songs!</li>
+        </ol>
+      </div>
+    </div>
+  `},
+
+  setup: () => `
+    <div class="card s6">
+      <div class="s2">
+        <p class="label">Step 1 of 2</p>
+        <h2>Who's playing?</h2>
+      </div>
+      <div class="s3">
+        <p class="label">Number of players</p>
+        <div class="count-toggle">
+          ${[2,3,4].map(n=>`<button class="count-btn${state.playerCount===n?' active':''}" data-count="${n}">${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="s3">
+        ${Array.from({length:state.playerCount},(_,i)=>`
+          <div class="s2">
+            <p class="label">Player ${i+1}</p>
+            <input type="text" class="player-name-input" data-idx="${i}"
+              placeholder="${['e.g. Alex','e.g. Jamie','e.g. Sam','e.g. Riley'][i]}"
+              value="${esc(state.playerNames[i])}" />
+          </div>
+        `).join('')}
+      </div>
+      <hr class="divider"/>
+      <div class="row-btns">
+        <button class="btn btn-ghost btn-sm" id="btn-back-home">← Back</button>
+        <button class="btn btn-ink" id="btn-to-playlist" ${validPlayers()?'':'disabled'}>Next: Songs →</button>
+      </div>
+    </div>
+  `,
+
+  playlist: () => `
+    <div class="card s6">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+        <div class="s2">
+          <p class="label">Step 2 of 2</p>
+          <h2>Add Songs</h2>
+        </div>
+        <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);padding-top:6px;">${state.songs.length} song${state.songs.length!==1?'s':''}</span>
+      </div>
+      <p class="text-muted" style="font-size:13px;line-height:1.65;margin-top:-8px;">
+        Paste any YouTube URL. Write the <em>exact</em> title &amp; artist — that's how answers are checked.
+      </p>
+      <div class="s3">
+        ${state.songs.map((s,i)=>`
+          <div class="song-row">
+            <span class="song-num">${i+1}</span>
+            <div class="song-fields">
+              <input type="url" class="song-url" data-idx="${i}" placeholder="https://youtube.com/watch?v=..." value="${esc(s.url)}" />
+              <div class="row2">
+                <input type="text" class="song-title"  data-idx="${i}" placeholder="Song title (exact)"  value="${esc(s.title)}" />
+                <input type="text" class="song-artist" data-idx="${i}" placeholder="Artist (exact)" value="${esc(s.artist)}" />
+              </div>
+            </div>
+            ${state.songs.length>1?`<button class="remove-btn" data-remove="${i}">✕</button>`:''}
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btn-add-song">+ Add another song</button>
+      <hr class="divider"/>
+      <div class="row-btns">
+        <button class="btn btn-ghost btn-sm" id="btn-back-setup">← Back</button>
+        <button class="btn btn-red" id="btn-start-game" ${validSongs()&&validPlayers()?'':'disabled'}>Start Game →</button>
+      </div>
+    </div>
+  `,
+
+  handoff: () => {
+    const name = state.playerNames[state.playerIdx];
+    const done = state.songIdx;
+    return `
+    <div class="card s6 text-center">
+      <div class="s3">
+        <p class="label">Round ${state.songIdx+1} of ${state.songs.length}</p>
+        <div style="margin:4px 0 8px;">
+          ${state.songs.map((_,i)=>`<span class="round-pip${i<done?' done':i===done?' current':''}"></span>`).join('')}
+        </div>
+        <p class="text-muted" style="font-size:14px;">Pass the phone to</p>
+        <p class="handoff-player">${esc(name)}</p>
+      </div>
+      ${done>0?`
+        <div class="s2">
+          ${sortedScores().map(([n,pts])=>`
+            <div class="score-row ${n===name?'current-player':''}">
+              <span class="score-name">${esc(n)}</span>
+              <span class="score-pts">${pts}</span>
+            </div>
+          `).join('')}
+        </div>
+      `:''}
+      <button class="btn btn-red" id="btn-ready">I'm Ready →</button>
+    </div>
+  `},
+
+  playing: () => {
+    const vid  = extractVideoId(state.songs[state.songIdx].url);
+    const src  = `https://www.youtube.com/embed/${vid}?autoplay=0&rel=0&modestbranding=1&playsinline=1`;
+    const circ = (2*Math.PI*58).toFixed(2);
+    const running = state.timerRunning;
+    const offset  = running ? ((1-state.countdown/CLIP_SECS)*2*Math.PI*58).toFixed(2) : '0';
+    return `
+    <div class="card s6 text-center">
+      <div class="s2">
+        <p class="label">${esc(state.playerNames[state.playerIdx])}</p>
+        <h2 style="color:var(--accent);">${running ? 'Listen!' : 'Get ready!'}</h2>
+      </div>
+
+      <!-- Real clickable iframe — no JS API needed -->
+      <div id="yt-embed-wrap">
+        <iframe
+          src="${src}"
+          allow="autoplay; encrypted-media"
+          allowfullscreen>
+        </iframe>
+      </div>
+
+      ${running
+        ? `<div class="waveform">
+             <div class="wave-bar" style="height:10px"></div>
+             <div class="wave-bar" style="height:18px"></div>
+             <div class="wave-bar" style="height:22px"></div>
+             <div class="wave-bar" style="height:14px"></div>
+             <div class="wave-bar" style="height:8px"></div>
+           </div>`
+        : '<div style="height:4px"></div>'
+      }
+
+      <div class="countdown-wrap">
+        <svg class="countdown-svg" width="140" height="140" viewBox="0 0 140 140">
+          <circle class="ring-bg" cx="70" cy="70" r="58"/>
+          <circle class="ring-fg" id="ring-fg" cx="70" cy="70" r="58"
+            stroke-dasharray="${circ}" stroke-dashoffset="${offset}"
+            style="opacity:${running?1:0.2};stroke:${state.countdown<=3?'var(--accent)':'var(--ink)'}"/>
+        </svg>
+        <span class="countdown-num" id="cnt-num" style="opacity:${running?1:0.3};">${running?state.countdown:CLIP_SECS}</span>
+      </div>
+
+      ${running
+        ? `<p class="text-muted" style="font-size:13px;">Counting down — listen carefully!</p>`
+        : `<button class="btn btn-red" id="btn-hear-it">I hear it — start countdown!</button>
+           <p class="text-muted" style="font-size:12px;">Press ▶ on the video first, then tap this when music starts</p>`
+      }
+    </div>
+  `},
+
+  guessing: () => `
+    <div class="card s6">
+      <div class="s2">
+        <p class="label">${esc(state.playerNames[state.playerIdx])}'s turn</p>
+        <h2>What was that?</h2>
+      </div>
+      <div class="s4">
+        <div class="s2">
+          <p class="label">Song Title</p>
+          <input type="text" id="g-title" placeholder="Your best guess…" value="${esc(state.guessTitle)}" autocomplete="off" />
+        </div>
+        <div class="s2">
+          <p class="label">Artist</p>
+          <input type="text" id="g-artist" placeholder="Who made it?" value="${esc(state.guessArtist)}" autocomplete="off" />
+        </div>
+      </div>
+      <p class="text-muted text-center" style="font-size:12px;">Leave blank if you have no idea — no penalty!</p>
+      <button class="btn btn-red" id="btn-lock-in">Lock In →</button>
+    </div>
+  `,
+
+  result: () => {
+    const r      = state.lastResult;
+    const name   = state.playerNames[state.playerIdx];
+    const isLast = state.songIdx+1 >= state.songs.length;
+    return `
+    <div class="card s6">
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;">
+        <div class="s2">
+          <p class="label">${esc(name)}</p>
+          <h2>${r.pts===2?'Perfect! 🎯':r.pts===1?'Half right!':'Not quite…'}</h2>
+        </div>
+        <div class="text-center">
+          <p class="label">Points</p>
+          <span class="pts-badge">+${r.pts}</span>
+        </div>
+      </div>
+      <div class="s3">
+        <div class="answer-block ${r.titleCorrect?'correct':'wrong'}">
+          <span class="answer-icon">${r.titleCorrect?'✓':'✗'}</span>
+          <div class="answer-text-wrap">
+            <p class="answer-category">Title</p>
+            <p class="answer-value">${esc(r.song.title)}</p>
+          </div>
+        </div>
+        <div class="answer-block ${r.artistCorrect?'correct':'wrong'}">
+          <span class="answer-icon">${r.artistCorrect?'✓':'✗'}</span>
+          <div class="answer-text-wrap">
+            <p class="answer-category">Artist</p>
+            <p class="answer-value">${esc(r.song.artist)}</p>
+          </div>
+        </div>
+      </div>
+      <hr class="divider"/>
+      <div class="s2">
+        <p class="label">Scores</p>
+        ${sortedScores().map(([n,pts])=>`
+          <div class="score-row ${n===name?'current-player':''}">
+            <span class="score-name">${esc(n)}</span>
+            <span class="score-pts">${pts}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn btn-ink" id="btn-next">${isLast?'See Final Results →':'Next Round →'}</button>
+    </div>
+  `},
+
+  final: () => {
+    const lb = sortedScores();
+    const [winName,winPts] = lb[0];
+    return `
+    <div class="card s8">
+      <div class="s2">
+        <p class="wordmark">🎵 Musile</p>
+        <h1>Results</h1>
+      </div>
+      <div class="s3">
+        ${lb.map(([name,pts],i)=>`
+          <div class="lb-row ${i===0?'rank-1':'rank-other'}">
+            <span class="lb-rank ${i===0?'gold':''}">${i===0?'🏆':`#${i+1}`}</span>
+            <span class="lb-name">${esc(name)}</span>
+            <span class="lb-pts">${pts} <span>pts</span></span>
+          </div>
+        `).join('')}
+      </div>
+      <p class="text-center text-muted" style="font-size:13px;">
+        ${esc(winName)} wins with ${winPts} point${winPts!==1?'s':''}! 🎉
+      </p>
+      <div class="row-btns">
+        <button class="btn btn-ghost btn-sm" id="btn-replay">Play Again</button>
+        <button class="btn btn-red" id="btn-new-game">New Game</button>
+      </div>
+    </div>
+  `},
+};
+
+// ─── Event Binding ────────────────────────────────────────────────────────────
+function bindEvents() {
+  const on    = (id,ev,fn) => { const el=document.getElementById(id); if(el) el.addEventListener(ev,fn); };
+  const onAll = (sel,ev,fn) => document.querySelectorAll(sel).forEach(el=>el.addEventListener(ev,fn));
+
+  on('btn-play','click',()=>go('setup'));
+  on('btn-how','click',()=>{
+    const h=document.getElementById('howto');
+    if(h) h.style.display = h.style.display==='none'?'block':'none';
+  });
+
+  onAll('.count-btn','click',e=>{ state.playerCount=+e.target.dataset.count; render(); });
+  onAll('.player-name-input','input',e=>{
+    state.playerNames[+e.target.dataset.idx]=e.target.value;
+    const b=document.getElementById('btn-to-playlist'); if(b) b.disabled=!validPlayers();
+  });
+  on('btn-back-home','click',()=>go('home'));
+  on('btn-to-playlist','click',()=>go('playlist'));
+
+  onAll('.song-url',   'input',e=>{ state.songs[+e.target.dataset.idx].url    =e.target.value; updateStartBtn(); });
+  onAll('.song-title', 'input',e=>{ state.songs[+e.target.dataset.idx].title  =e.target.value; updateStartBtn(); });
+  onAll('.song-artist','input',e=>{ state.songs[+e.target.dataset.idx].artist =e.target.value; updateStartBtn(); });
+  onAll('.remove-btn', 'click',e=>{ state.songs.splice(+e.target.dataset.remove,1); render(); });
+  on('btn-add-song','click',()=>{ state.songs.push({url:'',title:'',artist:''}); render(); });
+  on('btn-back-setup','click',()=>go('setup'));
+  on('btn-start-game','click',startGame);
+
+  on('btn-ready',   'click', startRound);
+  on('btn-hear-it', 'click', startCountdown);   // ← the new "I hear it" button
+
+  on('g-title', 'input',  e=>{ state.guessTitle =e.target.value; });
+  on('g-artist','input',  e=>{ state.guessArtist=e.target.value; });
+  on('g-title', 'keydown',e=>{ if(e.key==='Enter') document.getElementById('g-artist')?.focus(); });
+  on('g-artist','keydown',e=>{ if(e.key==='Enter') submitGuess(); });
+  on('btn-lock-in','click',submitGuess);
+
+  on('btn-next',    'click',nextTurn);
+  on('btn-replay',  'click',replayGame);
+  on('btn-new-game','click',newGame);
+}
+
+function startGame() {
+  const names = state.playerNames.slice(0,state.playerCount);
+  state.scores={};
+  names.forEach(n=>state.scores[n]=0);
+  state.songIdx=0; state.playerIdx=0;
+  state.guessTitle=state.guessArtist='';
+  state.lastResult=null;
+  go('handoff');
+}
+
+function startRound() {
+  state.timerRunning = false;
+  state.countdown    = CLIP_SECS;
+  if (state.clipTimer) { clearInterval(state.clipTimer); state.clipTimer=null; }
+  go('playing');
+}
+
+function startCountdown() {
+  if (state.timerRunning) return;
+  state.timerRunning = true;
+  state.countdown    = CLIP_SECS;
+  render();
+
+  state.clipTimer = setInterval(() => {
+    state.countdown--;
+    const num  = document.getElementById('cnt-num');
+    const ring = document.getElementById('ring-fg');
+    if (num)  num.textContent = state.countdown;
+    if (ring) {
+      ring.setAttribute('stroke-dashoffset', ((1-state.countdown/CLIP_SECS)*2*Math.PI*58).toFixed(2));
+      ring.style.stroke = state.countdown<=3 ? 'var(--accent)' : 'var(--ink)';
+    }
+    if (state.countdown <= 0) {
+      clearInterval(state.clipTimer); state.clipTimer=null;
+      state.timerRunning=false;
+      state.guessTitle=state.guessArtist='';
+      go('guessing');
+    }
+  }, 1000);
+}
+
+function submitGuess() {
+  const song          = state.songs[state.songIdx];
+  const titleCorrect  = state.guessTitle.trim().toLowerCase()  === song.title.trim().toLowerCase();
+  const artistCorrect = state.guessArtist.trim().toLowerCase() === song.artist.trim().toLowerCase();
+  const pts           = (titleCorrect?1:0) + (artistCorrect?1:0);
+  const name          = state.playerNames[state.playerIdx];
+  state.scores[name]  = (state.scores[name]||0) + pts;
+  state.lastResult    = { titleCorrect, artistCorrect, pts, song };
+  go('result');
+}
+
+function nextTurn() {
+  const next = state.songIdx+1;
+  if (next >= state.songs.length) { go('final'); return; }
+  state.songIdx    = next;
+  state.playerIdx  = (state.playerIdx+1) % state.playerCount;
+  state.guessTitle = state.guessArtist = '';
+  state.lastResult = null;
+  go('handoff');
+}
+
+function replayGame() {
+  const names = state.playerNames.slice(0,state.playerCount);
+  state.scores={};
+  names.forEach(n=>state.scores[n]=0);
+  state.songIdx=0; state.playerIdx=0;
+  go('handoff');
+}
+
+function newGame() {
+  if (state.clipTimer) clearInterval(state.clipTimer);
+  state = {
+    screen:'home', playerCount:2,
+    playerNames:['','','',''],
+    songs:[{url:'',title:'',artist:''}],
+    songIdx:0, playerIdx:0, scores:{},
+    countdown:CLIP_SECS, timerRunning:false, clipTimer:null,
+    guessTitle:'', guessArtist:'', lastResult:null,
+  };
+  go('home');
+}
+
+render();
+</script>
+</body>
+</html>
